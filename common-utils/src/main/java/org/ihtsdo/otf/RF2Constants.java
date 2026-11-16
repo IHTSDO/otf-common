@@ -58,7 +58,8 @@ public interface RF2Constants {
 
 	String SCTID_CORE_MODULE = "900000000000207008";
 	String SCTID_MODEL_MODULE = "900000000000012004"; // |SNOMED CT model component module (core metadata concept)|
-	String[] INTERNATIONAL_MODULES = new String[] { SCTID_CORE_MODULE, SCTID_MODEL_MODULE };
+	String SCTID_ICD10_MODULE = "449080006"; // |SNOMED CT to ICD-10 rule-based mapping module (core metadata concept)|
+	String[] INTERNATIONAL_MODULES = new String[] { SCTID_CORE_MODULE, SCTID_MODEL_MODULE, SCTID_ICD10_MODULE };
 	String SCTID_US_MODULE = "731000124108";
 	
 	String SCTID_LOINC_PROJECT_MODULE = "715515008";
