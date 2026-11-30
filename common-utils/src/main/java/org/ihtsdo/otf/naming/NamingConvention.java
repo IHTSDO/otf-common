@@ -12,10 +12,10 @@ public enum NamingConvention {
 	CURRENT;
 
 	/**
-	 * @param legacyNaming the code system's legacy naming flag
+	 * @param legacyNaming whether the legacy naming convention applies
 	 * @return {@link #LEGACY} when the flag is set, otherwise {@link #CURRENT}
 	 */
-	public static NamingConvention forCodeSystem(boolean legacyNaming) {
+	public static NamingConvention fromLegacyFlag(boolean legacyNaming) {
 		return legacyNaming ? LEGACY : CURRENT;
 	}
 }

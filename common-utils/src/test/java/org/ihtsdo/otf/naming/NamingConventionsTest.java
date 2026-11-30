@@ -86,8 +86,8 @@ class NamingConventionsTest {
 
 	@Test
 	void legacyNamingFlagSelectsConvention() {
-		assertEquals(NamingConvention.LEGACY, NamingConvention.forCodeSystem(true));
-		assertEquals(NamingConvention.CURRENT, NamingConvention.forCodeSystem(false));
+		assertEquals(NamingConvention.LEGACY, NamingConvention.fromLegacyFlag(true));
+		assertEquals(NamingConvention.CURRENT, NamingConvention.fromLegacyFlag(false));
 		assertTrue(conventions.isValidPackageName("SnomedCT_InternationalRF2_PRODUCTION_20250101T120000Z.zip", true));
 		assertFalse(conventions.isValidPackageName("SnomedCT_InternationalRF2_PRODUCTION_20250101T120000Z.zip", false));
 	}

@@ -67,11 +67,11 @@ public class NamingConventions {
 
 	/**
 	 * @param packageName  a package zip name or root folder name, without any path
-	 * @param legacyNaming the code system's legacy naming flag
+	 * @param legacyNaming whether the legacy naming convention applies
 	 * @return the parsed parts, or empty if the name does not match the convention's pattern
 	 */
 	public Optional<PackageName> parsePackageName(String packageName, boolean legacyNaming) {
-		return parsePackageName(packageName, NamingConvention.forCodeSystem(legacyNaming));
+		return parsePackageName(packageName, NamingConvention.fromLegacyFlag(legacyNaming));
 	}
 
 	public Optional<PackageName> parsePackageName(String packageName, NamingConvention convention) {
@@ -101,7 +101,7 @@ public class NamingConventions {
 	 * @return the reasons the name is invalid under the code system's convention; empty if it is valid
 	 */
 	public List<String> validatePackageName(String packageName, boolean legacyNaming) {
-		return validatePackageName(packageName, NamingConvention.forCodeSystem(legacyNaming));
+		return validatePackageName(packageName, NamingConvention.fromLegacyFlag(legacyNaming));
 	}
 
 	public List<String> validatePackageName(String packageName, NamingConvention convention) {
@@ -153,11 +153,11 @@ public class NamingConventions {
 
 	/**
 	 * @param fileName     an RF2 file name; any leading folder path ({@code /} or {@code \}) is ignored
-	 * @param legacyNaming the code system's legacy naming flag
+	 * @param legacyNaming whether the legacy naming convention applies
 	 * @return the parsed parts, or empty if the name does not match the convention's pattern
 	 */
 	public Optional<ReleaseFileName> parseFileName(String fileName, boolean legacyNaming) {
-		return parseFileName(fileName, NamingConvention.forCodeSystem(legacyNaming));
+		return parseFileName(fileName, NamingConvention.fromLegacyFlag(legacyNaming));
 	}
 
 	public Optional<ReleaseFileName> parseFileName(String fileName, NamingConvention convention) {
@@ -189,7 +189,7 @@ public class NamingConventions {
 	 * @return the reasons the name is invalid under the code system's convention; empty if it is valid
 	 */
 	public List<String> validateFileName(String fileName, boolean legacyNaming) {
-		return validateFileName(fileName, NamingConvention.forCodeSystem(legacyNaming));
+		return validateFileName(fileName, NamingConvention.fromLegacyFlag(legacyNaming));
 	}
 
 	public List<String> validateFileName(String fileName, NamingConvention convention) {
