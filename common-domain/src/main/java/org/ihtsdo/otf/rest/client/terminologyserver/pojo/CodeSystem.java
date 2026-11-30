@@ -53,6 +53,14 @@ public class CodeSystem {
 	@Expose
 	private Map<String, String> languages;
 
+	@SerializedName("legacyNamingConvention")
+	@Expose
+	private Boolean legacyNamingConvention;
+
+	@SerializedName("packageType")
+	@Expose
+	private String packageType;
+
 	public String getShortName() {
 		return shortName;
 	}
@@ -115,5 +123,32 @@ public class CodeSystem {
 
 	public Map<String, String> getLanguages() {
 		return languages;
+	}
+
+	/**
+	 * Whether the code system's release packages and RF2 files use the legacy naming convention.
+	 * Defaults to true when not set, so a code system keeps the legacy convention until it is explicitly switched over.
+	 */
+	public boolean isLegacyNamingConvention() {
+		return legacyNamingConvention == null || legacyNamingConvention;
+	}
+
+	/**
+	 * @param legacyNamingConvention true for the legacy naming convention, false for the current one, null for the default (legacy)
+	 */
+	public void setLegacyNamingConvention(Boolean legacyNamingConvention) {
+		this.legacyNamingConvention = legacyNamingConvention;
+	}
+
+	/**
+	 * @return the type of release package the code system is published in, as its name tag: {@code Edition},
+	 * {@code Extension} or {@code Derivative}; null when not known
+	 */
+	public String getPackageType() {
+		return packageType;
+	}
+
+	public void setPackageType(String packageType) {
+		this.packageType = packageType;
 	}
 }
