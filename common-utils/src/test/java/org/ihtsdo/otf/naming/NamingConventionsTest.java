@@ -62,16 +62,18 @@ class NamingConventionsTest {
 			CURRENT | true  | sct2_RelationshipEdition_Full_INT_20270701.txt                            | inferred relationships
 			CURRENT | true  | sct2_RelationshipConcreteValuesEdition_Full_INT_20270701.txt              | concrete relationships
 			CURRENT | true  | xsct2_ConceptEdition_Delta_INT_20270701.txt                               | beta prefix with tag
-			CURRENT | true  | der2_cRefset_DICOMLanguageEditionSnapshot-en_INT_20240701.txt             | refset tag before the release type
-			CURRENT | true  | der2_cRefset_LanguageExtensionSnapshot-en_US1000124_20270901.txt          | refset Extension tag
-			CURRENT | true  | sct2_sRefset_OWLExpressionEditionSnapshot_INT_20270701.txt                | OWL refset tag
+			CURRENT | true  | der2_RefsetEdition_SimpleFull_INT_20261001.txt                            | refset tag after the content type
+			CURRENT | true  | der2_RefsetExtension_163381000267102SimpleFull_KR1000267_20261215.txt     | individually packaged simple refset with Extension tag
+			CURRENT | true  | der2_cRefsetEdition_LanguageSnapshot-en_INT_20270701.txt                  | language refset tag
+			CURRENT | true  | sct2_sRefsetEdition_OWLExpressionSnapshot_INT_20270701.txt                | OWL refset tag
 			CURRENT | true  | der2_cRefset_AssociationSnapshot_INT_20270701.txt                         | renamed association refset
-			CURRENT | true  | der2_Refset_SimpleDerivativeFull_IE1000220_20271021.txt                   | renamed simple refset with Derivative tag
-			CURRENT | false | der2_cRefsetEdition_LanguageSnapshot-en_INT_20270701.txt                  | refset tag after the content type
+			CURRENT | true  | der2_RefsetDerivative_SimpleFull_IE1000220_20271021.txt                   | renamed simple refset with Derivative tag
+			CURRENT | false | der2_cRefset_DICOMLanguageEditionSnapshot-en_INT_20240701.txt             | refset tag before the release type
+			CURRENT | false | der2_Refset_SimpleExtensionFull_KR1000267_20261215.txt                    | simple refset tag before the release type
 			CURRENT | false | sct2_Concept_EditionSnapshot_INT_20270701.txt                             | core component tag before the release type
 			CURRENT | false | sct2_Concept_Edition_Full_INT_20270701.txt                                | tag as its own element
 			CURRENT | false | Edition_sct2_Concept_Full_INT_20270701.txt                                | tag before the file type
-			CURRENT | false | der2_cRefset_AssociationReferenceEditionSnapshot_INT_20270701.txt         | AssociationReference renamed, with tag
+			CURRENT | false | der2_cRefsetEdition_AssociationReferenceSnapshot_INT_20270701.txt         | AssociationReference renamed, with tag
 			CURRENT | true  | der2_ccRefset_ExtendedAssociationSnapshot_INT_20270701.txt                | other association-named refset unaffected
 			CURRENT | false | der2_cRefset_AssociationReferenceSnapshot_INT_20270701.txt                | AssociationReference renamed
 			CURRENT | false | der2_Refset_SimpleRefsetDelta_INT_20270701.txt                            | SimpleRefset renamed
@@ -181,27 +183,28 @@ class NamingConventionsTest {
 
 	@Test
 	void parseCurrentRefsetFileName() {
-		ReleaseFileName refset = conventions.parseFileName("der2_cRefset_DICOMLanguageEditionSnapshot-en_INT_20240701.txt", false).orElseThrow();
+		ReleaseFileName refset = conventions.parseFileName("der2_cRefsetEdition_DICOMLanguageSnapshot-en_INT_20240701.txt", false).orElseThrow();
 		assertEquals("cRefset", refset.contentType());
-		assertEquals("DICOMLanguageEditionSnapshot-en", refset.contentSubType());
+		assertEquals("DICOMLanguageSnapshot-en", refset.contentSubType());
 		assertEquals("DICOMLanguage", refset.summary());
 		assertEquals("Snapshot", refset.releaseType());
 		assertEquals("en", refset.languageCode());
 		assertEquals("INT", refset.countryNamespace());
 		assertEquals(PackageType.EDITION, refset.packageType());
 
-		ReleaseFileName extension = conventions.parseFileName("der2_cRefset_LanguageExtensionSnapshot-en_US1000124_20270901.txt", false).orElseThrow();
-		assertEquals("Language", extension.summary());
-		assertEquals("US1000124", extension.countryNamespace());
+		ReleaseFileName extension = conventions.parseFileName("der2_RefsetExtension_163381000267102SimpleFull_KR1000267_20261215.txt", false).orElseThrow();
+		assertEquals("Refset", extension.contentType());
+		assertEquals("163381000267102Simple", extension.summary());
+		assertEquals("KR1000267", extension.countryNamespace());
 		assertEquals(PackageType.EXTENSION, extension.packageType());
 	}
 
 	@Test
 	void packageTypeTagPlaceErrorsExplainTheRule() {
-		assertTrue(conventions.validateFileName("der2_cRefsetEdition_LanguageSnapshot-en_INT_20270701.txt", false)
-				.getFirst().contains("refset files"));
+		assertTrue(conventions.validateFileName("der2_cRefset_LanguageEditionSnapshot-en_INT_20270701.txt", false)
+				.getFirst().contains("directly after the content type"));
 		assertTrue(conventions.validateFileName("sct2_Concept_EditionSnapshot_INT_20270701.txt", false)
-				.getFirst().contains("core component files"));
+				.getFirst().contains("directly after the content type"));
 	}
 
 	@Test

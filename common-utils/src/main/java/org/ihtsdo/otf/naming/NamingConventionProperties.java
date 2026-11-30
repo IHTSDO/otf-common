@@ -26,8 +26,6 @@ public class NamingConventionProperties {
 	private static final String RELEASE_TYPE_AND_LANGUAGE =
 			"(?<releaseType>Full|Snapshot|Delta)(?:-(?<languageCode>[A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*))?)_";
 	private static final String FILE_CONTENT_SUB_TYPE = "_(?<contentSubType>(?<summary>[^_]*?)" + RELEASE_TYPE_AND_LANGUAGE;
-	private static final String FILE_CONTENT_SUB_TYPE_WITH_TAG =
-			"_(?<contentSubType>(?<summary>[^_]*?)(?<subTypePackageType>" + PACKAGE_TYPE_TAG + ")?" + RELEASE_TYPE_AND_LANGUAGE;
 	private static final String FILE_END = "_(?<versionDate>\\d{8})(?<extension>\\.[A-Za-z0-9]+)?$";
 
 	/**
@@ -55,17 +53,16 @@ public class NamingConventionProperties {
 					+ RELEASE_STATUS + "_" + RELEASE_DATE_TIME + "$";
 
 	/**
-	 * Current RF2 file naming: the legacy layout plus an optional Edition/Extension/Derivative tag. Core component files
-	 * carry it directly after the content type, e.g. {@code sct2_ConceptEdition_Full_INT_20270701.txt}. Refset files keep
-	 * their content type and carry it in the content sub type, before the release type, e.g.
-	 * {@code der2_cRefset_DICOMLanguageEditionSnapshot-en_INT_20240701.txt}.
+	 * Current RF2 file naming: the legacy layout plus an optional Edition/Extension/Derivative tag directly after the
+	 * content type, in core component and refset files alike, e.g. {@code sct2_ConceptEdition_Full_INT_20270701.txt},
+	 * {@code der2_RefsetEdition_SimpleFull_INT_20261001.txt} and
+	 * {@code der2_RefsetExtension_163381000267102SimpleFull_KR1000267_20261215.txt}.
 	 * <p>
-	 * The pattern accepts the tag in either place (groups {@code packageType} and {@code subTypePackageType});
-	 * {@link NamingConventions} rejects a tag in the wrong place for the file's content type, and the
+	 * {@link NamingConventions} rejects a tag placed before the release type instead, and the
 	 * {@code AssociationReference} and {@code SimpleRefset} sub types.
 	 */
 	public static final String DEFAULT_CURRENT_FILE_PATTERN =
-			FILE_PREFIX + "(?<contentType>[^_]+?)(?<packageType>" + PACKAGE_TYPE_TAG + ")?" + FILE_CONTENT_SUB_TYPE_WITH_TAG
+			FILE_PREFIX + "(?<contentType>[^_]+?)(?<packageType>" + PACKAGE_TYPE_TAG + ")?" + FILE_CONTENT_SUB_TYPE
 					+ "(?<countryNamespace>[^_]+)" + FILE_END;
 
 	private final Patterns legacy = new Patterns(DEFAULT_LEGACY_PACKAGE_PATTERN, DEFAULT_LEGACY_FILE_PATTERN);

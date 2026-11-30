@@ -15,8 +15,8 @@ package org.ihtsdo.otf.naming;
  * @param releaseType      {@code Full}, {@code Snapshot} or {@code Delta}
  * @param languageCode     e.g. {@code en}, {@code en-GB}, or null
  * @param countryNamespace e.g. {@code INT}, {@code US1000124}
- * @param packageType      Edition / Extension / Derivative tag (current convention only), or null: after the content type
- *                         in core component files, before the release type in refset files (not part of {@code summary})
+ * @param packageType      Edition / Extension / Derivative tag (current convention only), or null; it follows the content
+ *                         type in core component and refset files alike, e.g. {@code der2_RefsetEdition_SimpleFull_INT_20261001.txt}
  * @param versionDate      {@code yyyyMMdd}
  * @param extension        e.g. {@code .txt}, or null
  */
