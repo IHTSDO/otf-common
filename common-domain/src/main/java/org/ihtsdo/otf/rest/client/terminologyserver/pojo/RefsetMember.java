@@ -143,6 +143,8 @@ public class RefsetMember extends Component implements RF2Constants {
 			return ComponentType.SIMPLE_REFSET_MEMBER;
 		} else if (refsetId.equals(SCTID_REFSET_DESCRIPTOR_REFSETID)) {
 			return ComponentType.REFSET_DESCRIPTOR;
+		} else if (refsetId.equals(SCTID_DESCRIPTION_TYPE_REFSETID)) {
+			return ComponentType.REFSET_DESCRIPTOR;
 		}
 		return ComponentType.UNKNOWN;
 	}

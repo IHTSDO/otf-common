@@ -171,14 +171,14 @@ public class AuthoringServicesClient {
 	}
 
 	public Task getTask(String taskKey) throws RestClientException {
-		String json = "Unknown";
 		try {
 			String projectStr = taskKey.substring(0, taskKey.indexOf("-"));
 			String endPoint = serverUrl + API_ROOT + PROJECTS + projectStr + TASKS + taskKey;
-			json = restTemplate.getForObject(endPoint, String.class);
-			return gson.fromJson(json, Task.class);
+			//Read straight into Task: asking for a String is intercepted by the Gson converter, which then
+			//fails to parse a JSON object as a string
+			return restTemplate.getForObject(endPoint, Task.class);
 		} catch (Exception e) {
-			throw new RestClientException("Unable to recover task '" + taskKey + "' instead received: " + json, e);
+			throw new RestClientException("Unable to recover task '" + taskKey + "'", e);
 		}
 	}
 
