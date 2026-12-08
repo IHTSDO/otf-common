@@ -54,6 +54,10 @@ public abstract class Component implements RF2Constants {
 	//Generic debug string to say if concept should be highlighted for some reason, eg cause a template match to fail
 	private List<String> issues;
 
+	protected String deletionEffectiveTime;
+
+	protected boolean isDeleted = false;
+
 	public String getId() {
 		return id;
 	}
@@ -112,6 +116,15 @@ public abstract class Component implements RF2Constants {
 	public abstract String[] toRF2() throws ScriptException;
 	
 	private boolean isDirty = false;
+
+	public boolean isDeleted() {
+		return isDeleted;
+	}
+
+	public void delete(String deletionEffectiveTime) {
+		this.deletionEffectiveTime = deletionEffectiveTime;
+		this.isDeleted = true;
+	}
 	
 	public void addIssues(List<String> issues) {
 		for (String issue : issues) {

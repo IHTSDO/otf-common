@@ -31,10 +31,6 @@ public class RefsetMember extends Component implements RF2Constants {
 	@Expose
 	protected Object referencedComponent;
 	
-	protected String deletionEffectiveTime;
-	
-	protected boolean isDeleted = false;
-	
 	private static boolean firstFieldNamesWarningGiven = false;
 
 	static void setFirstFieldNamesWarningGiven() {
@@ -73,10 +69,6 @@ public class RefsetMember extends Component implements RF2Constants {
 		this.referencedComponent = referencedCompoment;
 	}
 	
-	public boolean isDeleted() {
-		return isDeleted;
-	}
-
 	public String getRefsetId() {
 		return refsetId;
 	}
@@ -175,11 +167,6 @@ public class RefsetMember extends Component implements RF2Constants {
 			}
 		}
 		return differences;
-	}
-	
-	public void delete (String deletionEffectiveTime) {
-		this.deletionEffectiveTime = deletionEffectiveTime;
-		this.isDeleted = true;
 	}
 	
 	public String[] toRF2Deletion() {
