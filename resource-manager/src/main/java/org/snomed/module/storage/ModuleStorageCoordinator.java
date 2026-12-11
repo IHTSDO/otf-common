@@ -923,6 +923,40 @@ public class ModuleStorageCoordinator {
         return new CurrentPreviousModuleMetadataPair(currentRelease, previousRelease);
     }
 
+    /**
+     * Checks, without downloading any packages, whether everything needed to construct a snapshot from the given
+     * delta is available: each package its MDRS depends on, and the previous release of its own package.
+     * Note that getCurrentAndPreviousMetadata carries on without either, so a caller that relies on the
+     * published content being present should check first.
+     *
+     * @return a description of each package that cannot be found - empty if all are available
+     */
+    public List<String> findMissingPackages(File archive) throws ModuleStorageCoordinatorException {
+        Set<RF2Row> mdrsRows = getMdrsRows(archive);
+        ModuleMetadata currentRelease = getMetadata(archive, false);
+        Set<URI> available = currentRelease.getDependencies().stream()
+                .map(MSCUtils::getURIsContained)
+                .flatMap(List::stream)
+                .collect(Collectors.toSet());
+
+        //As for getDependantPackages, a dependency on one of our own modules is not a dependency on another package
+        Set<String> ownModuleIds = mdrsRows.stream().map(row -> row.getColumn(RF2Service.MODULE_ID)).collect(Collectors.toSet());
+        Set<String> missing = new TreeSet<>();
+        for (RF2Row row : mdrsRows) {
+            URI target = targetModuleAsURI(row);
+            if (isNotCurrentRelease(row, currentRelease)
+                    && !ownModuleIds.contains(row.getColumn(RF2Service.REFERENCED_COMPONENT_ID))
+                    && !available.contains(target)) {
+                missing.add("Dependency " + target);
+            }
+        }
+
+        if (getMetadata(currentRelease.getCompositionAsURIs(), SearchRequirement.ALLOW_NONE_FOUND, false).isEmpty()) {
+            missing.add("Previous release of " + currentRelease.getCompositionModuleIds() + " - never published?");
+        }
+        return new ArrayList<>(missing);
+    }
+
     private void populateComposition(ModuleMetadata currentRelease, Set<RF2Row> mdrsRows) {
         //The current package can be determined by either the empty, or most recent target effective times
 
