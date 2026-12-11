@@ -137,8 +137,19 @@ public class RefsetMember extends Component implements RF2Constants {
 			return ComponentType.REFSET_DESCRIPTOR;
 		} else if (refsetId.equals(SCTID_DESCRIPTION_TYPE_REFSETID)) {
 			return ComponentType.REFSET_DESCRIPTOR;
+		} else if (checkForKnownMapFields(additionalFields)) {
+			return ComponentType.SIMPLE_MAP;
 		}
 		return ComponentType.UNKNOWN;
+	}
+
+	private boolean checkForKnownMapFields(Map<String, String> additionalFields) {
+		for (String key : additionalFields.keySet()) {
+			if (key.contains("map") || key.contains("target")) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override
