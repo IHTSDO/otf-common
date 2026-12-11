@@ -23,7 +23,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
     public void upload_ShouldThrowExpected_WhenGivenInvalidCodeSystem() {
         // then
         assertThrows(ModuleStorageCoordinatorException.InvalidArgumentsException.class, () -> {
-            moduleStorageCoordinatorDev.upload(" ", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+            moduleStorageCoordinatorDev.upload(" ", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         });
     }
 
@@ -31,7 +31,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
     public void upload_ShouldThrowExpected_WhenGivenInvalidModuleId() {
         // then
         assertThrows(ModuleStorageCoordinatorException.InvalidArgumentsException.class, () -> {
-            moduleStorageCoordinatorDev.upload("INT", " ", "20240101", getLocalFile("test-rf2-edition.zip"));
+            moduleStorageCoordinatorDev.upload("INT", " ", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         });
     }
 
@@ -39,7 +39,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
     public void upload_ShouldThrowExpected_WhenGivenInvalidEffectiveTime() {
         // then
         assertThrows(ModuleStorageCoordinatorException.InvalidArgumentsException.class, () -> {
-            moduleStorageCoordinatorDev.upload("INT", "12345", "2024-01-01", getLocalFile("test-rf2-edition.zip"));
+            moduleStorageCoordinatorDev.upload("INT", "12345", "2024-01-01", getLocalFile("test-rf2-edition.zip"), false);
         });
     }
 
@@ -47,14 +47,14 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
     public void upload_ShouldThrowExpected_WhenGivenInvalidFile() {
         // then
         assertThrows(ModuleStorageCoordinatorException.InvalidArgumentsException.class, () -> {
-            moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", null);
+            moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", null, false);
         });
     }
 
     @Test
     public void upload_ShouldDoExpected_WhenGivenEdition() throws ScriptException, IOException, ModuleStorageCoordinatorException {
         // when
-        moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+        moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         boolean metadata = doDoesObjectExist("dev/INT_12345/20240101/metadata.json");
         boolean rf2Package = doDoesObjectExist("dev/INT_12345/20240101/test-rf2-edition.zip");
 
@@ -70,7 +70,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
 
         // then
         assertThrows(ModuleStorageCoordinatorException.OperationFailedException.class, () -> {
-            moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", unknown);
+            moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", unknown, false);
         });
     }
 
@@ -81,7 +81,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
 
         // then
         assertThrows(ModuleStorageCoordinatorException.DuplicateResourceException.class, () -> {
-            moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+            moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         });
     }
 
@@ -92,7 +92,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
 
         // then
         assertThrows(ModuleStorageCoordinatorException.DuplicateResourceException.class, () -> {
-            moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+            moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         });
     }
 
@@ -105,7 +105,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
 
         // then
         assertThrows(ModuleStorageCoordinatorException.OperationFailedException.class, () -> {
-            msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+            msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         });
     }
 
@@ -118,7 +118,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
 
         // then
         assertThrows(ModuleStorageCoordinatorException.OperationFailedException.class, () -> {
-            msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+            msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         });
     }
 
@@ -131,7 +131,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
 
         // then
         assertThrows(ModuleStorageCoordinatorException.OperationFailedException.class, () -> {
-            msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+            msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         });
         verify(resourceManagerMock).doDeleteResource(anyString());
     }
@@ -142,7 +142,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
         givenArchive("prod/INT_12345/20240101", "test-rf2-edition.zip");
 
         // when
-        moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+        moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
     }
 
     @Test
@@ -152,7 +152,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
 
         // then
         assertThrows(ModuleStorageCoordinatorException.DuplicateResourceException.class, () -> {
-            moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+            moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         });
     }
 
@@ -162,7 +162,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
         ModuleStorageCoordinator msc = ModuleStorageCoordinator.initDev(resourceManager);
 
         // when
-        msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+        msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         boolean existsOnDev = doDoesObjectExist("dev/INT_12345/20240101/test-rf2-edition.zip");
         boolean existsOnUat = doDoesObjectExist("uat/INT_12345/20240101/test-rf2-edition.zip");
         boolean existsOnProd = doDoesObjectExist("prod/INT_12345/20240101/test-rf2-edition.zip");
@@ -174,12 +174,23 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void upload_ShouldRecordPublished_WhenGivenPublished() throws ScriptException, IOException, ModuleStorageCoordinatorException {
+        // when
+        moduleStorageCoordinatorDev.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), true);
+        moduleStorageCoordinatorDev.upload("INT", "12345", "20240201", getLocalFile("test-rf2-edition.zip"), false);
+
+        // then
+        assertTrue(moduleStorageCoordinatorDev.getMetadata("INT", "12345", "20240101").getPublished());
+        assertFalse(moduleStorageCoordinatorDev.getMetadata("INT", "12345", "20240201").getPublished());
+    }
+
+    @Test
     public void upload_ShouldDoExpected_WhenUsingProfileUat() throws ScriptException, IOException, ModuleStorageCoordinatorException {
         // given
         ModuleStorageCoordinator msc = ModuleStorageCoordinator.initUat(resourceManager);
 
         // when
-        msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+        msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         boolean existsOnDev = doDoesObjectExist("dev/INT_12345/20240101/test-rf2-edition.zip");
         boolean existsOnUat = doDoesObjectExist("uat/INT_12345/20240101/test-rf2-edition.zip");
         boolean existsOnProd = doDoesObjectExist("prod/INT_12345/20240101/test-rf2-edition.zip");
@@ -196,7 +207,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
         ModuleStorageCoordinator msc = ModuleStorageCoordinator.initProd(resourceManager);
 
         // when
-        msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+        msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         boolean existsOnDev = doDoesObjectExist("dev/INT_12345/20240101/test-rf2-edition.zip");
         boolean existsOnUat = doDoesObjectExist("uat/INT_12345/20240101/test-rf2-edition.zip");
         boolean existsOnProd = doDoesObjectExist("prod/INT_12345/20240101/test-rf2-edition.zip");
@@ -213,7 +224,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
         ModuleStorageCoordinator msc = ModuleStorageCoordinator.initProd(resourceManager);
 
         // when
-        msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"));
+        msc.upload("INT", "12345", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         boolean existsOnDev = doDoesObjectExist("dev/INT_12345/20240101/deliverables/");
         boolean existsOnUat = doDoesObjectExist("uat/INT_12345/20240101/deliverables/");
         boolean existsOnProd = doDoesObjectExist("prod/INT_12345/20240101/deliverables/");
@@ -677,7 +688,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
     @Test
     public void archive_ShouldThrowNothing_WhenFilesExist() throws ScriptException, IOException, ModuleStorageCoordinatorException {
         // given
-        moduleStorageCoordinatorDev.upload("INT", "900000000000012004", "20240101", getLocalFile("test-rf2-edition.zip"));
+        moduleStorageCoordinatorDev.upload("INT", "900000000000012004", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         String codeSystem = "INT";
         String moduleId = "900000000000012004";
         String effectiveTime = "20240101";
@@ -689,7 +700,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
     @Test
     public void archive_ShouldDeleteOriginal_WhenArchivingSuccessful() throws ScriptException, IOException, ModuleStorageCoordinatorException {
         // given
-        moduleStorageCoordinatorDev.upload("INT", "900000000000012004", "20240101", getLocalFile("test-rf2-edition.zip"));
+        moduleStorageCoordinatorDev.upload("INT", "900000000000012004", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         moduleStorageCoordinatorDev.archive("INT", "900000000000012004", "20240101");
 
         // when
@@ -704,7 +715,7 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
     @Test
     void archive_ShouldMoveChildDeliverables() throws ScriptException, ModuleStorageCoordinatorException, IOException {
         // given
-        moduleStorageCoordinatorDev.upload("INT", "900000000000012004", "20240101", getLocalFile("test-rf2-edition.zip"));
+        moduleStorageCoordinatorDev.upload("INT", "900000000000012004", "20240101", getLocalFile("test-rf2-edition.zip"), false);
         givenAdditionalDeliverable("dev", "INT", "900000000000012004", "20240101", "a.txt");
         givenAdditionalDeliverable("dev", "INT", "900000000000012004", "20240101", "b.txt");
         givenAdditionalDeliverable("dev", "INT", "900000000000012004", "20240101", "c.txt");
@@ -1809,11 +1820,11 @@ class ModuleStorageCoordinatorIntegrationTest extends IntegrationTest {
     }
 
     private void givenProdReleasePackage(String codeSystem, String moduleId, String effectiveTime, File rf2Package) throws ScriptException, IOException, ModuleStorageCoordinatorException {
-        moduleStorageCoordinatorProd.upload(codeSystem, moduleId, effectiveTime, rf2Package);
+        moduleStorageCoordinatorProd.upload(codeSystem, moduleId, effectiveTime, rf2Package, false);
     }
 
     private void givenDevReleasePackage(String codeSystem, String moduleId, String effectiveTime, File rf2Package) throws ScriptException, IOException, ModuleStorageCoordinatorException {
-        moduleStorageCoordinatorDev.upload(codeSystem, moduleId, effectiveTime, rf2Package);
+        moduleStorageCoordinatorDev.upload(codeSystem, moduleId, effectiveTime, rf2Package, false);
     }
 
     private void givenArchive(String folderName, String fileName) throws ScriptException, IOException, ModuleStorageCoordinatorException, IOException {

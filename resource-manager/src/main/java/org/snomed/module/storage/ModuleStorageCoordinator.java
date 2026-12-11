@@ -43,6 +43,9 @@ public class ModuleStorageCoordinator {
     public enum SearchRequirement {ALLOW_NONE_FOUND, ENSURE_ONE_FOUND, ENSURE_ALL_FOUND}
 
     private static final List<String> ROGUE_PACKAGES = List.of("SIMPLEX_900000000000012004");
+    private static final String METADATA_JSON = "metadata.json";
+    private static final String ARCHIVING_DISABLED = "Support for archiving disabled";
+    private static final String CODESYSTEM_INVALID = "CodeSystem invalid (null or empty)";
 
     /**
      * Constructor.
@@ -144,12 +147,13 @@ public class ModuleStorageCoordinator {
      * @param moduleId      Most important, or identifying, module id of RF2 package.
      * @param effectiveTime Effective time of RF2 package.
      * @param rf2Package    File to upload.
+     * @param published     Whether the RF2 package is a published release, recorded in its metadata.
      * @throws ModuleStorageCoordinatorException.InvalidArgumentsException  if any argument is null or empty.
      * @throws ModuleStorageCoordinatorException.ResourceNotFoundException  if dependency cannot be found for given RF2 package.
      * @throws ModuleStorageCoordinatorException.DuplicateResourceException if resource already exists for computed location
      * @throws ModuleStorageCoordinatorException.OperationFailedException   if any other operation fails, for example, failing to confirm the RF2 package has been uploaded.
      */
-    public void upload(String codeSystem, String moduleId, String effectiveTime, File rf2Package) throws ModuleStorageCoordinatorException.InvalidArgumentsException, ModuleStorageCoordinatorException.ResourceNotFoundException, ModuleStorageCoordinatorException.DuplicateResourceException, ModuleStorageCoordinatorException.OperationFailedException, ScriptException {
+    public void upload(String codeSystem, String moduleId, String effectiveTime, File rf2Package, boolean published) throws ModuleStorageCoordinatorException.InvalidArgumentsException, ModuleStorageCoordinatorException.ResourceNotFoundException, ModuleStorageCoordinatorException.DuplicateResourceException, ModuleStorageCoordinatorException.OperationFailedException, ScriptException {
         LOGGER.debug("Attempting to upload to location {}_{}/{}", codeSystem, moduleId, effectiveTime);
 
         // Validate arguments
@@ -179,11 +183,12 @@ public class ModuleStorageCoordinator {
 
         // Build metadata object
         ModuleMetadata moduleMetadata = this.generateMetadata(codeSystem, moduleId, effectiveTime, rf2Package);
+        moduleMetadata.setPublished(published);
 
         // Write metadata to local temporary file
         File tmpMetadataFile = null;
         try {
-            tmpMetadataFile = FileUtils.doCreateTempFile("metadata.json");
+            tmpMetadataFile = FileUtils.doCreateTempFile(METADATA_JSON);
             FileUtils.writeToFile(tmpMetadataFile, moduleMetadata);
             // Upload metadata
             remoteStorageManager.doWriteResource(metadataResourcePath, asFileInputStream(tmpMetadataFile));
@@ -225,13 +230,14 @@ public class ModuleStorageCoordinator {
      * @param effectiveTime Effective time of RF2 package.
      * @param rf2Package    File to upload.
      * @param md5File       MD5 file
+     * @param published     Whether the RF2 package is a published release, recorded in its metadata.
      * @throws ModuleStorageCoordinatorException.InvalidArgumentsException  if any argument is null or empty.
      * @throws ModuleStorageCoordinatorException.ResourceNotFoundException  if dependency cannot be found for given RF2 package.
      * @throws ModuleStorageCoordinatorException.DuplicateResourceException if resource already exists for computed location
      * @throws ModuleStorageCoordinatorException.OperationFailedException   if any other operation fails, for example, failing to confirm the RF2 package has been uploaded.
      */
-    public void upload(String codeSystem, String moduleId, String effectiveTime, File rf2Package, File md5File) throws ScriptException, ModuleStorageCoordinatorException.OperationFailedException, ModuleStorageCoordinatorException.ResourceNotFoundException, ModuleStorageCoordinatorException.InvalidArgumentsException, ModuleStorageCoordinatorException.DuplicateResourceException, IOException {
-        this.upload(codeSystem, moduleId, effectiveTime, rf2Package);
+    public void upload(String codeSystem, String moduleId, String effectiveTime, File rf2Package, File md5File, boolean published) throws ScriptException, ModuleStorageCoordinatorException.OperationFailedException, ModuleStorageCoordinatorException.ResourceNotFoundException, ModuleStorageCoordinatorException.InvalidArgumentsException, ModuleStorageCoordinatorException.DuplicateResourceException, IOException {
+        this.upload(codeSystem, moduleId, effectiveTime, rf2Package, published);
         if (md5File != null) {
             // Check if MD5 file already exists
             String baseResourcePath = getBaseResourcePath(writeDirectory, codeSystem, moduleId, effectiveTime);
@@ -340,7 +346,7 @@ public class ModuleStorageCoordinator {
         // List each read directory once upfront; use a LinkedHashMap to preserve priority order
         Map<String, Set<String>> pathsByDirectory = new LinkedHashMap<>();
         for (String readDirectory : readDirectories) {
-            pathsByDirectory.put(readDirectory, remoteStorageManager.doListFilenames(readDirectory, "metadata.json"));
+            pathsByDirectory.put(readDirectory, remoteStorageManager.doListFilenames(readDirectory, METADATA_JSON));
         }
 
         //Let's move any Core URI to be first in the list, so we're not continually searching for model and ICD modules
@@ -541,7 +547,7 @@ public class ModuleStorageCoordinator {
         LOGGER.debug("Attempting to archive location {}_{}/{}", codeSystem, moduleId, effectiveTime);
 
         if (!allowArchive) {
-            throw new ModuleStorageCoordinatorException.OperationFailedException("Support for archiving disabled");
+            throw new ModuleStorageCoordinatorException.OperationFailedException(ARCHIVING_DISABLED);
         }
 
         // Validate arguments
@@ -653,7 +659,7 @@ public class ModuleStorageCoordinator {
      */
     public void setPublished(String codeSystem, String moduleId, String effectiveTime, boolean published) throws ModuleStorageCoordinatorException {
         if (!allowArchive) {
-            throw new ModuleStorageCoordinatorException.OperationFailedException("Support for archiving disabled");
+            throw new ModuleStorageCoordinatorException.OperationFailedException(ARCHIVING_DISABLED);
         }
 
         throwIfInvalid(codeSystem, moduleId, effectiveTime);
@@ -677,7 +683,7 @@ public class ModuleStorageCoordinator {
      */
     public void setEdition(String codeSystem, String moduleId, String effectiveTime, boolean edition) throws ModuleStorageCoordinatorException {
         if (!allowArchive) {
-            throw new ModuleStorageCoordinatorException.OperationFailedException("Support for archiving disabled");
+            throw new ModuleStorageCoordinatorException.OperationFailedException(ARCHIVING_DISABLED);
         }
 
         throwIfInvalid(codeSystem, moduleId, effectiveTime);
@@ -778,7 +784,7 @@ public class ModuleStorageCoordinator {
      */
     public List<Integer> getReleaseDates(String codeSystem) throws ModuleStorageCoordinatorException {
         if (codeSystem == null || codeSystem.isEmpty()) {
-            throw new ModuleStorageCoordinatorException.InvalidArgumentsException("CodeSystem invalid (null or empty)");
+            throw new ModuleStorageCoordinatorException.InvalidArgumentsException(CODESYSTEM_INVALID);
         }
 
         return doGetAllReleasesByCodeSystem(codeSystem).stream().map(ModuleMetadata::getEffectiveTime).sorted(Comparator.reverseOrder()).collect(Collectors.toList());
@@ -1041,7 +1047,7 @@ public class ModuleStorageCoordinator {
         LOGGER.info("Obtaining RF2 Package info from S3 {}", readDirectories);
         Map<String, ModuleMetadata> rf2PackageMap = new HashMap<>();
         for (String readDirectory : readDirectories) {
-            Set<String> metadataPaths = remoteStorageManager.doListFilenames(readDirectory, "metadata.json");
+            Set<String> metadataPaths = remoteStorageManager.doListFilenames(readDirectory, METADATA_JSON);
             List<String> candidatePaths = filterCandidatePaths(readDirectory, metadataPaths, moduleIdAndEffectiveTimeMatch);
             LOGGER.info("Obtained list of {} metadata.json files from S3 {}, {} are relevant candidates", metadataPaths.size(), readDirectory, candidatePaths.size());
             if (candidatePaths.isEmpty()) {
@@ -1114,7 +1120,7 @@ public class ModuleStorageCoordinator {
 
     private List<ModuleMetadata> doGetAllReleasesByCodeSystem(String codeSystem) throws ModuleStorageCoordinatorException {
         if (codeSystem == null || codeSystem.isEmpty()) {
-            throw new ModuleStorageCoordinatorException.InvalidArgumentsException("CodeSystem invalid (null or empty)");
+            throw new ModuleStorageCoordinatorException.InvalidArgumentsException(CODESYSTEM_INVALID);
         }
 
         Map<String, List<ModuleMetadata>> releases = doGetAllReleases();
@@ -1215,7 +1221,7 @@ public class ModuleStorageCoordinator {
 
     private void throwIfInvalid(String codeSystem, String moduleId, String effectiveTime) throws ModuleStorageCoordinatorException.InvalidArgumentsException {
         if (codeSystem == null || codeSystem.isBlank()) {
-            throw new ModuleStorageCoordinatorException.InvalidArgumentsException("CodeSystem invalid (null or empty)");
+            throw new ModuleStorageCoordinatorException.InvalidArgumentsException(CODESYSTEM_INVALID);
         }
 
         if (moduleId == null || moduleId.isBlank()) {
@@ -1516,7 +1522,7 @@ public class ModuleStorageCoordinator {
         File tmpMetadataFile = null;
         try {
             // Write new to local temporary file
-            tmpMetadataFile = FileUtils.doCreateTempFile("metadata.json");
+            tmpMetadataFile = FileUtils.doCreateTempFile(METADATA_JSON);
             FileUtils.writeToFile(tmpMetadataFile, moduleMetadata);
         } catch (IOException | ScriptException e) {
             throw new ModuleStorageCoordinatorException.OperationFailedException("Failed to write metadata.json", e);
