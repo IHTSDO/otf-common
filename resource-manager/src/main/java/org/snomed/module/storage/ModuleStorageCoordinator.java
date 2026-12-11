@@ -693,6 +693,55 @@ public class ModuleStorageCoordinator {
     }
 
     /**
+     * Check the metadata.json of the package at the given location against the package itself and its location,
+     * eg the MD5, composition and dependencies of the package, and the code system named by its folder.
+     * Read only. Each package is downloaded to be checked.
+     *
+     * @param directory     Read directory to check, e.g. dev or prod.
+     * @param codeSystem    CodeSystem of RF2 package, e.g. INT or XX.
+     * @param moduleId      Most important, or identifying, module id of RF2 package.
+     * @param effectiveTime Effective time of RF2 package.
+     * @return every discrepancy found, empty if none.
+     * @throws ModuleStorageCoordinatorException.InvalidArgumentsException if any argument is null or empty, or the directory is not one this MSC reads.
+     */
+    public List<MetadataDiscrepancy> checkMetadata(String directory, String codeSystem, String moduleId, String effectiveTime) throws ModuleStorageCoordinatorException.InvalidArgumentsException {
+        throwIfNotReadDirectory(directory);
+        throwIfInvalid(codeSystem, moduleId, effectiveTime);
+        return new CheckModuleMetadata(remoteStorageManager, rf2Service).check(directory, codeSystem, moduleId, effectiveTime);
+    }
+
+    /**
+     * Check the metadata.json of every package in the given directory, as for a single package.
+     *
+     * @param directory Read directory to check, e.g. dev or prod.
+     * @return discrepancies keyed by package location, with an empty list for a package that has none.
+     * @throws ModuleStorageCoordinatorException.InvalidArgumentsException if the directory is not one this MSC reads.
+     */
+    public Map<String, List<MetadataDiscrepancy>> checkMetadata(String directory) throws ModuleStorageCoordinatorException.InvalidArgumentsException {
+        return checkMetadata(directory, null);
+    }
+
+    /**
+     * Check the metadata.json of every package in the given directory whose location, e.g. prod/INT_715152001/20250101,
+     * matches the filter, as for a single package.
+     *
+     * @param directory      Read directory to check, e.g. dev or prod.
+     * @param locationFilter Pattern a package's location must contain a match for to be checked, or null to check all.
+     * @return discrepancies keyed by package location, with an empty list for a package that has none.
+     * @throws ModuleStorageCoordinatorException.InvalidArgumentsException if the directory is not one this MSC reads.
+     */
+    public Map<String, List<MetadataDiscrepancy>> checkMetadata(String directory, Pattern locationFilter) throws ModuleStorageCoordinatorException.InvalidArgumentsException {
+        throwIfNotReadDirectory(directory);
+        return new CheckModuleMetadata(remoteStorageManager, rf2Service).check(directory, locationFilter);
+    }
+
+    private void throwIfNotReadDirectory(String directory) throws ModuleStorageCoordinatorException.InvalidArgumentsException {
+        if (directory == null || !readDirectories.contains(directory)) {
+            throw new ModuleStorageCoordinatorException.InvalidArgumentsException("Directory " + directory + " is not one of " + readDirectories);
+        }
+    }
+
+    /**
      * Download all ModuleMetadata stored. RF2 package is excluded. To handle specific unsuccessful
      * scenarios, catch exceptions that extends ModuleStorageCoordinatorException, i.e. InvalidArgumentsException. To handle all
      * unsuccessful scenarios, catch the generic ModuleStorageCoordinatorException.
@@ -1420,7 +1469,7 @@ public class ModuleStorageCoordinator {
         return moduleMetadatas;
     }
 
-    private Set<RF2Row> filterLatestTargetEffectiveTime(Set<RF2Row> mdrsRows) {
+    static Set<RF2Row> filterLatestTargetEffectiveTime(Set<RF2Row> mdrsRows) {
         if (mdrsRows == null || mdrsRows.isEmpty()) {
             return Collections.emptySet();
         }
@@ -1451,7 +1500,7 @@ public class ModuleStorageCoordinator {
         return new HashSet<>(latestByModuleAndReference.values());
     }
 
-    private boolean isLaterTargetEffectiveTime(String candidate, String current) {
+    private static boolean isLaterTargetEffectiveTime(String candidate, String current) {
         if (candidate == null || candidate.isBlank()) {
             return false;
         }
@@ -1467,7 +1516,7 @@ public class ModuleStorageCoordinator {
         }
     }
 
-    private Integer asInteger(String value) {
+    private static Integer asInteger(String value) {
         try {
             return Integer.parseInt(value);
         } catch (NumberFormatException e) {
