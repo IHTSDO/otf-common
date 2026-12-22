@@ -6,20 +6,19 @@ import java.io.StringWriter;
 public class ExceptionUtils {
 	
 	public static String getExceptionCause(String msg, Throwable t) {
-		msg += " due to: ";
 		String reason = t.getMessage();
 		if (reason == null || reason.equals("remove")) {
 			String clazz = t.getClass().getSimpleName();
 			String location = t.getStackTrace()[0].toString();
 			reason = clazz + " at " + location;
 		}
-		msg += reason;
+		//Wrapping exceptions often include their cause's message in their own, so don't repeat it,
+		//but do carry on down the chain as the cause's own causes may not have been reported yet
+		String fullMsg = msg.endsWith(reason) ? msg : msg + " due to: " + reason;
 		if (t.getCause() != null) {
-			if (t.getCause().getMessage() == null || (t.getCause().getMessage() != null && !t.getCause().getMessage().equals(reason))) {
-				msg = getExceptionCause(msg, t.getCause());
-			}
+			fullMsg = getExceptionCause(fullMsg, t.getCause());
 		}
-		return msg;
+		return fullMsg;
 	}
 
 	public static String getStackTrace(Exception e) {
